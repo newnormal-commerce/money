@@ -1,0 +1,54 @@
+{
+  "name": "@newnormal/money",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "One money format, \"NOK 499.00\": ISO 4217 exponents, exact bigint maths with named rounding, allocation, rates, prices, exchange rates and tax. Zero dependencies.",
+  "keywords": [
+    "money",
+    "currency",
+    "iso-4217",
+    "decimal",
+    "bigint",
+    "rounding",
+    "allocate"
+  ],
+  "homepage": "https://github.com/newnormal-commerce/money#readme",
+  "bugs": {
+    "url": "https://github.com/newnormal-commerce/money/issues"
+  },
+  "repository": "github:newnormal-commerce/money",
+  "author": "New Normal Commerce",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22",
+    "bun": ">=1.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "biome check . && tsc -p tsconfig.json",
+    "test": "bun test",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.5",
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,4 @@
+# Both teams own the package. Add the teams when they exist in the organisation:
+#   * @newnormal-commerce/kennra @newnormal-commerce/betalra
+# The currency table is a release of its own and needs both.
+* @papelipe
