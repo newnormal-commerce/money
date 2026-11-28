@@ -4,6 +4,10 @@ One money format: `"NOK 499.00"`. An ISO 4217 code, one space, the amount with e
 currency's decimals. Exact maths on bigint, rounding only where you say so, never a float.
 Zero dependencies; runs on Bun, Node, Deno and edge runtimes.
 
+```sh
+bun add @newnormal/money   # or: npm i @newnormal/money
+```
+
 ```ts
 import { convert, DEFAULT_ROUNDING, FxRate, Money, Price, Rate } from '@newnormal/money';
 

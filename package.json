@@ -1,6 +1,6 @@
 {
   "name": "@newnormal/money",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "One money format, \"NOK 499.00\": ISO 4217 exponents, exact bigint maths with named rounding, allocation, rates, prices, exchange rates and tax. Zero dependencies.",
