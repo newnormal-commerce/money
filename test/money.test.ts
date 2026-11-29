@@ -289,6 +289,62 @@ describe('rounding', () => {
   });
 });
 
+describe('no float drift', () => {
+  test('where you round decides the result: once at the end, or once per result', () => {
+    const vat = Rate.percent('25');
+    const a = m('NOK 0.10');
+    const b = m('NOK 0.10');
+    // Each result rounded to øre, then added: 0.025 → 0.03, twice.
+    expect(a.multiply(vat, 'half-up').add(b.multiply(vat, 'half-up')).toString()).toBe('NOK 0.06');
+    // Same rate: add first, round once.
+    expect(a.add(b).multiply(vat, 'half-up').toString()).toBe('NOK 0.05');
+    // Kept exact as Price, rounded once where it becomes Money.
+    const exact = Price.fromMoney(a).scale(vat);
+    expect(exact.toString()).toBe('NOK 0.025');
+    expect(exact.add(Price.fromMoney(b).scale(vat)).times(1, 'half-up').toString()).toBe('NOK 0.05');
+
+    // A rate with no decimal form: 1/3 of NOK 10, twice.
+    const third = Rate.ratio(1, 3);
+    const t = Price.fromMoney(m('NOK 10')).scale(third);
+    expect(t.add(t).times(1, 'half-up').toString()).toBe('NOK 6.67');
+    expect(
+      m('NOK 10').multiply(third, 'half-up').add(m('NOK 10').multiply(third, 'half-up')).toString(),
+    ).toBe('NOK 6.66');
+  });
+
+  test('a rate with no exact decimal form does not survive its string', () => {
+    const third = Rate.ratio(1, 3);
+    const reparsed = Rate.factor(third.toString());
+    expect(third.toString()).toBe('0.3333333333');
+    expect(reparsed.equals(third)).toBe(false);
+    expect(reparsed.multiply(Rate.factor(3)).toFactor()).toBe('0.9999999999');
+    // An exact rate does.
+    expect(Rate.factor(Rate.percent('12.5').toString()).equals(Rate.percent('12.5'))).toBe(true);
+
+    // An inverted rate in memory is exact; its string is rounded to 10 decimals.
+    const eurNok = FxRate.parse('EUR/NOK 11.7352');
+    const nokEur = eurNok.invert();
+    const nokEurFromString = FxRate.parse(nokEur.toString());
+    expect(nokEur.toString()).toBe('NOK/EUR 0.085213716');
+    expect(nokEurFromString.rate.equals(nokEur.rate)).toBe(false);
+    const big = m('NOK 117352000000');
+    expect(convert(big, eurNok, 'half-up').toString()).toBe('EUR 10000000000.00');
+    expect(convert(big, nokEur, 'half-up').toString()).toBe('EUR 10000000000.00');
+    expect(convert(big, nokEurFromString, 'half-up').toString()).toBe('EUR 10000000000.03');
+  });
+
+  test('a float turned into a string is still refused', () => {
+    expect(String(0.1 + 0.2)).toBe('0.30000000000000004');
+    expect(code(() => Money.of('EUR', String(0.1 + 0.2)))).toBe('too_many_decimals');
+    expect(code(() => Money.parse(`EUR ${0.1 + 0.2}`))).toBe('too_many_decimals');
+    expect(code(() => Rate.factor(String(0.1 + 0.2)))).toBe('too_many_decimals');
+    expect(code(() => Price.of('EUR', String(0.1 + 0.2)))).toBe('too_many_decimals');
+    // Floats print in exponent form at the extremes; that is not a decimal either.
+    expect(code(() => Rate.factor(String(1e-7)))).toBe('invalid_decimal');
+    expect(code(() => Money.of('EUR', String(1e21)))).toBe('invalid_decimal');
+  });
+});
+
 describe('FxRate and convert', () => {
   test('rounds once to the target currency', () => {
     const c = (amount: string, fx: string, mode: RoundingMode = DEFAULT_ROUNDING) =>
